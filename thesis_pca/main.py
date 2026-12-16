@@ -40,7 +40,9 @@ def main():
     plots.plot_cumulative_variance(eig_df, thr_df)
     plots.plot_accuracy_vs_k(res_df, thr_df)
     plots.plot_variance_vs_accuracy(res_df)
-    plots.plot_pca_2d(pca.transform(X_test)[:, :2], y_test)
+    Z_test_2d = pca.transform(X_test)[:, :2]
+    plots.plot_pca_2d(Z_test_2d, y_test)
+    plots.plot_pca_2d_groups(Z_test_2d, y_test)
 
     print("[5/5] 결과 (pca_results.csv)")
     with pd.option_context("display.width", 120, "display.float_format", "{:.4f}".format):

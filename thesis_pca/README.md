@@ -6,7 +6,7 @@ pip install -r requirements.txt
 python main.py
 ```
 - 최초 실행 시 `fetch_openml("mnist_784")`로 MNIST를 내려받습니다 (openml.org 접속 필요, 이후 `data/`에 캐시되어 오프라인으로 재실행 가능).
-- 실행이 끝나면 `results/`(CSV 3개)와 `figures/`(PNG 5개)가 생성되고 `pca_results` 표가 콘솔에 출력됩니다.
+- 실행이 끝나면 `results/`(CSV 3개)와 `figures/`(PNG 6개)가 생성되고 `pca_results` 표가 콘솔에 출력됩니다.
 
 ## 구성
 | 파일 | 역할 |
@@ -15,13 +15,15 @@ python main.py
 | `src/data.py` | MNIST 로드, 60,000/10,000 표준 분할, `/255.0` 정규화 |
 | `src/pca_analysis.py` | train에만 `PCA(784, svd_solver="full")` fit, 고유값 표·임계 k(80/90/95/99%) |
 | `src/classify.py` | k별 로지스틱 회귀 학습(3회 평균 시간)·평가, k=784는 PCA 미적용 원본 |
-| `src/plots.py` | fig1–fig5 (dpi=300) |
+| `src/plots.py` | fig1–fig5, fig5b (dpi=300) |
+| `plot_fig5_groups.py` | fig5b만 따로 생성 (LR 학습 없음, `results/` 변경 없음) |
 
 ## 출력
 - `results/eigenvalues.csv`: index, eigenvalue, ratio, cumulative_ratio (784행)
 - `results/thresholds.csv`: threshold, k
 - `results/pca_results.csv`: k, cum_var, test_acc, train_acc, fit_time_sec, reduction_rate
 - `figures/fig1_eigenvalues.png` … `fig5_pca_2d.png`
+- `figures/fig5b_pca_2d_groups.png`: fig5와 같은 5,000개를 숫자 묶음(0·1 / 2·3 / 4·7·9 / 5·8)별 패널로 나눈 그림. 해당 숫자만 색을 칠하고 나머지는 회색
 
 ## 참고
 - 실험 k는 {2, 5, 10, 20, 50, 100, 200, 784} ∪ {임계 k}를 정렬·중복 제거한 목록입니다.

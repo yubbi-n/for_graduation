@@ -112,12 +112,18 @@ def plot_variance_vs_accuracy(res_df):
     return _save(fig, "fig4_variance_vs_accuracy.png")
 
 
-def plot_pca_2d(Z_test_2d, y_test):
-    """fig5: test에서 무작위 5,000개 추출한 PC1–PC2 산점도."""
+def _scatter_sample(Z_test_2d, y_test):
+    """fig5 계열이 공유하는 test 표본(시드 고정, 비복원 5,000개)."""
     rng = np.random.default_rng(config.SEED)
     n = min(config.N_SCATTER_SAMPLES, len(y_test))
     idx = rng.choice(len(y_test), size=n, replace=False)
-    Z, y = Z_test_2d[idx], y_test[idx]
+    return Z_test_2d[idx], y_test[idx]
+
+
+def plot_pca_2d(Z_test_2d, y_test):
+    """fig5: test에서 무작위 5,000개 추출한 PC1–PC2 산점도."""
+    Z, y = _scatter_sample(Z_test_2d, y_test)
+    n = len(y)
 
     fig, ax = plt.subplots(figsize=(7, 6))
     cmap = plt.get_cmap("tab10")
@@ -130,3 +136,32 @@ def plot_pca_2d(Z_test_2d, y_test):
     ax.legend(title="Digit", markerscale=3, loc="best", fontsize=8)
     ax.grid(alpha=0.3)
     return _save(fig, "fig5_pca_2d.png")
+
+
+DIGIT_GROUPS = [
+    ("(a) 0 · 1", [0, 1]),
+    ("(b) 2 · 3", [2, 3]),
+    ("(c) 4 · 7 · 9", [4, 7, 9]),
+    ("(d) 5 · 8", [5, 8]),
+]
+
+
+def plot_pca_2d_groups(Z_test_2d, y_test, groups=DIGIT_GROUPS):
+    """fig5b: fig5와 같은 표본을 숫자 묶음별 패널로 나눠, 해당 숫자만 색을 칠하고 나머지는 회색으로 그린다."""
+    Z, y = _scatter_sample(Z_test_2d, y_test)
+    cmap = plt.get_cmap("tab10")
+    fig, axes = plt.subplots(2, 2, figsize=(9, 8), sharex=True, sharey=True)
+    for ax, (title, digits) in zip(axes.ravel(), groups):
+        rest = ~np.isin(y, digits)
+        ax.scatter(Z[rest, 0], Z[rest, 1], s=3, color="0.85", label="Others")
+        for digit in digits:
+            m = y == digit
+            ax.scatter(Z[m, 0], Z[m, 1], s=5, alpha=0.6, color=cmap(digit), label=str(digit))
+        ax.set_title(title)
+        ax.legend(markerscale=3, frameon=False, loc="upper right", fontsize=8)
+        ax.grid(alpha=0.3)
+    for ax in axes[1]:
+        ax.set_xlabel("PC1")
+    for ax in axes[:, 0]:
+        ax.set_ylabel("PC2")
+    return _save(fig, "fig5b_pca_2d_groups.png")
